@@ -1,0 +1,3 @@
+/home/drejk/dev/sudoku-solver/build/CMakeFiles/sudoku_solver.dir
+/home/drejk/dev/sudoku-solver/build/CMakeFiles/edit_cache.dir
+/home/drejk/dev/sudoku-solver/build/CMakeFiles/rebuild_cache.dir
