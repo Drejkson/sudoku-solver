@@ -12,17 +12,17 @@ int Grid::get(int r, int c) const {
 }
 
 void Grid::set(int r, int c, int value) {
-    if(r < 0 || r > N) {
+    if(r < 0 || r >= N) {
     std::cerr << "Niepoprawna wartosc r: " << r << "\n";
     return;
     }
     
-    if(c < 0 || c > N) {
+    if(c < 0 || c >= N) {
     std::cerr << "Niepoprawna wartosc c: " << c << "\n";
     return;
     }
 
-    if(value < 0 || value > N) {
+    if(value < 0 || value >= N) {
     std::cerr << "Niepoprawna wartosc value: " << value << "\n";
     return;
     }
@@ -109,4 +109,82 @@ bool Grid::solve_backtrack() {
         }
     }
     return false;
+}
+
+//              BIT MASK                //
+
+
+void Grid::init_masks() {
+    for(int i = 0; i < 9; ++i){
+        row_mask_[i] = 0;
+        col_mask_[i] = 0;
+        box_mask_[i] = 0;
+    }
+    for(int r = 0; r < N; ++r) {
+        for(int c = 0; c < N; ++c){
+            int v = board_[r][c];
+            if(v == 0) continue;
+            
+            int b = box_id(r, c);
+            Mask bit = bit_of(v);
+
+            row_mask_[r] |= bit;
+            col_mask_[r] |= bit;
+            box_mask_[r] |= bit;
+        }
+
+    }
+}
+
+Grid::Mask Grid::allowed_mask(int r, int c) const {
+    if(board_[r][c] != 0) return 0; 
+
+    // cyfry juz zajete w wierszu/kolumnie/ bloku
+    int used = row_mask_[r] | col_mask_[r] | box_mask_[box_id(r, c)]; 
+    
+    // wszystkie 1..9 minus zajete
+    return ALL & ~used;
+}
+
+int Grid::count_candidates(int r, int c) const {
+    Mask m = allowed_mask(r, c);
+    int count;
+    for(int i = 0; i < N; ++i) {
+        if(m & (1u << i)) ++count;
+    }
+    return count;
+}
+
+bool Grid::find_mrv_cell(int& out_r, int& out_c) const {
+    int bestCount = 10;
+    int bestR = -1, bestC = -1;
+    bool found = false;
+
+    for(int r = 0; r < N; ++r) {
+        for(int c = 0; c < N; ++c){
+            if(board_[r][c] != 0) continue;
+            int count = count_candidates(r, c);   // ile kandydatow (bitow) ma to pole
+
+            if(count == 0) {
+                out_r = r;
+                out_c = c;
+                return true;
+            }
+
+            if(count < bestCount) {     // kazda liczba spelnia pierwszy warunek
+                bestCount = count;      // od tego momentu tak naprawde sprawdza sie warunek if 
+                bestR = r;              
+                bestC = c;
+                found = true;
+                if(bestCount == 1) {    // return true
+                    out_r = bestR;
+                    out_c = bestC;
+                    return true;
+                }
+            }
+        }
+    }
+    if(!found) return false;
+    out_r = bestR;
+    out_c = bestC;
 }
