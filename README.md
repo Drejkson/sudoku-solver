@@ -1,6 +1,11 @@
 # Sudoku Solver (C++ / CMake)
 
-Prosty solver Sudoku oparty o algorytm backtracking.
+Prosty solver Sudoku.
+
+**Techniki:**
+- algorytm backtracking (rekurencyjne poszukiwanie).
+- MRV-light (Minimum Remaining Values)
+- Bitmaski dla kandydatow i szybkich testow konfliktow
 
 ## Kompilacja (Linux)
 
